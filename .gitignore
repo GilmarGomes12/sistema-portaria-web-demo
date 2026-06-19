@@ -1,0 +1,52 @@
+# Node.js
+node_modules/
+dist/
+.angular/
+.npm/
+package-lock.json
+
+# Java (Maven)
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/wrapper/
+.mvn/
+
+# Configurações Locais
+application-local.properties
+local.properties
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Bancos de Dados locais
+*.db
+*.sqlite
+*.sqlite3
+dump.rdb
+
+# IDEs e Editores
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+.DS_Store
+Thumbs.db
+
+# Python & Ambientes Virtuais
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/

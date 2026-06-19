@@ -1,0 +1,463 @@
+<div class="moradores-container">
+  <mat-card class="moradores-card">
+
+    <!-- Cabeçalho -->
+    <mat-card-header>
+      <div class="card-header-content">
+        <div class="avatar-wrapper">
+          <mat-icon class="avatar-icon">people</mat-icon>
+        </div>
+        <div>
+          <h1 class="card-title">
+            {{ modoEdicao() ? 'Editar Morador' : 'Registro de Morador' }}
+          </h1>
+          @if (modoEdicao()) {
+            <span class="edit-badge">Modo edição — ID {{ moradorEditandoId() }}</span>
+          }
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="morador-form">
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 1 — Identificação da Unidade
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <h2 class="section-title">Identificação da Unidade</h2>
+
+          <div class="row-inline">
+            <!-- Tipo de ocupação -->
+            <mat-form-field appearance="outline" class="field-tipo">
+              <mat-label>Tipo</mat-label>
+              <mat-select formControlName="tipoOcupacao">
+                <mat-option value="PROPRIETARIO">Proprietário</mat-option>
+                <mat-option value="LOCATARIO">Locatário</mat-option>
+              </mat-select>
+              @if (form.get('tipoOcupacao')?.hasError('required') && form.get('tipoOcupacao')?.touched) {
+                <mat-error>Obrigatório</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-grow">
+              <mat-label>Imobiliária</mat-label>
+              <input matInput formControlName="imobiliaria" placeholder="Nome da imobiliária (se locatário)" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-sm">
+              <mat-label>Bloco</mat-label>
+              <input matInput formControlName="bloco" placeholder="Ex: A" />
+              @if (form.get('bloco')?.hasError('required') && form.get('bloco')?.touched) {
+                <mat-error>Obrigatório</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-sm">
+              <mat-label>Apartamento</mat-label>
+              <input matInput formControlName="apartamento" placeholder="Ex: 101" />
+              @if (form.get('apartamento')?.hasError('required') && form.get('apartamento')?.touched) {
+                <mat-error>Obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 2 — Dados do Proprietário / Locatário
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <h2 class="section-title">
+            Nome do {{ form.get('tipoOcupacao')?.value === 'LOCATARIO' ? 'Locatário' : 'Proprietário' }}
+          </h2>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nome Completo</mat-label>
+            <input matInput formControlName="nome" />
+            <mat-icon matSuffix>person</mat-icon>
+            @if (form.get('nome')?.hasError('required') && form.get('nome')?.touched) {
+              <mat-error>Nome é obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="row-inline">
+            <mat-form-field appearance="outline" class="field-date">
+              <mat-label>Data de Nascimento</mat-label>
+              <input matInput [matDatepicker]="pickerNasc" formControlName="dataNasc" />
+              <mat-datepicker-toggle matIconSuffix [for]="pickerNasc" />
+              <mat-datepicker #pickerNasc />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Fone Residencial</mat-label>
+              <input matInput formControlName="foneResidencial" placeholder="(00) 0000-0000" />
+              <mat-icon matSuffix>phone</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Fone Comercial</mat-label>
+              <input matInput formControlName="foneComercial" placeholder="(00) 0000-0000" />
+              <mat-icon matSuffix>local_phone</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Celular</mat-label>
+              <input matInput formControlName="celular" placeholder="(00) 00000-0000" />
+              <mat-icon matSuffix>phone_iphone</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="row-inline">
+            <mat-form-field appearance="outline" class="field-grow">
+              <mat-label>E-mail</mat-label>
+              <input matInput type="email" formControlName="email" />
+              <mat-icon matSuffix>email</mat-icon>
+              @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+                <mat-error>E-mail inválido</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-grow">
+              <mat-label>Profissão</mat-label>
+              <input matInput formControlName="profissao" />
+              <mat-icon matSuffix>work</mat-icon>
+            </mat-form-field>
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 3 — Cônjuge
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <h2 class="section-title">Cônjuge</h2>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nome do Cônjuge</mat-label>
+            <input matInput formControlName="nomeConjuge" />
+            <mat-icon matSuffix>favorite</mat-icon>
+          </mat-form-field>
+
+          <div class="row-inline">
+            <mat-form-field appearance="outline" class="field-date">
+              <mat-label>Data de Nascimento</mat-label>
+              <input matInput [matDatepicker]="pickerConjuge" formControlName="dataNascConjuge" />
+              <mat-datepicker-toggle matIconSuffix [for]="pickerConjuge" />
+              <mat-datepicker #pickerConjuge />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Celular do Cônjuge</mat-label>
+              <input matInput formControlName="celularConjuge" placeholder="(00) 00000-0000" />
+              <mat-icon matSuffix>phone_iphone</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Fone Comercial do Cônjuge</mat-label>
+              <input matInput formControlName="foneComercialConjuge" placeholder="(00) 0000-0000" />
+              <mat-icon matSuffix>local_phone</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-grow">
+              <mat-label>E-mail do Cônjuge</mat-label>
+              <input matInput type="email" formControlName="emailConjuge" />
+              <mat-icon matSuffix>email</mat-icon>
+              @if (form.get('emailConjuge')?.hasError('email') && form.get('emailConjuge')?.touched) {
+                <mat-error>E-mail inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="row-inline">
+            <mat-form-field appearance="outline" class="field-grow">
+              <mat-label>Contato de Emergência</mat-label>
+              <input matInput formControlName="contatoEmergencia" />
+              <mat-icon matSuffix>report_problem</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="field-phone">
+              <mat-label>Celular (Emergência)</mat-label>
+              <input matInput formControlName="celularEmergencia" placeholder="(00) 00000-0000" />
+              <mat-icon matSuffix>phone_iphone</mat-icon>
+            </mat-form-field>
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 4 — Demais Ocupantes da Unidade
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <div class="section-header-row">
+            <h2 class="section-title">Demais Ocupantes da Unidade</h2>
+            @if (podeEditar()) {
+              <button mat-stroked-button type="button" (click)="adicionarOcupante()" class="add-btn">
+                <mat-icon>person_add</mat-icon> Adicionar
+              </button>
+            }
+          </div>
+
+          <div formArrayName="ocupantes">
+            @for (ctrl of ocupantesArray.controls; track $index) {
+              <div [formGroupName]="$index" class="subform-row">
+                <mat-form-field appearance="outline" class="field-grow">
+                  <mat-label>Nome</mat-label>
+                  <input matInput formControlName="nome" />
+                  @if (ctrl.get('nome')?.hasError('required') && ctrl.get('nome')?.touched) {
+                    <mat-error>Obrigatório</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-md">
+                  <mat-label>Parentesco</mat-label>
+                  <input matInput formControlName="parentesco" placeholder="Ex: Filho(a)" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-date">
+                  <mat-label>Data de Nasc.</mat-label>
+                  <input matInput [matDatepicker]="pickerOcup" formControlName="dataNasc" />
+                  <mat-datepicker-toggle matIconSuffix [for]="pickerOcup" />
+                  <mat-datepicker #pickerOcup />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-phone">
+                  <mat-label>Celular</mat-label>
+                  <input matInput formControlName="celular" placeholder="(00) 00000-0000" />
+                </mat-form-field>
+
+                @if (podeEditar()) {
+                  <button mat-icon-button type="button" color="warn"
+                    (click)="removerOcupante($index)"
+                    matTooltip="Remover ocupante">
+                    <mat-icon>remove_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (ocupantesArray.length === 0) {
+              <p class="empty-hint">Nenhum ocupante adicional cadastrado.</p>
+            }
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 5 — Veículos
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <div class="section-header-row">
+            <h2 class="section-title">Veículos</h2>
+            @if (podeEditar()) {
+              <button mat-stroked-button type="button" (click)="adicionarVeiculo()" class="add-btn">
+                <mat-icon>directions_car</mat-icon> Adicionar
+              </button>
+            }
+          </div>
+
+          <div formArrayName="veiculos">
+            @for (ctrl of veiculosArray.controls; track $index) {
+              <div [formGroupName]="$index" class="subform-row">
+                <mat-form-field appearance="outline" class="field-md">
+                  <mat-label>Marca</mat-label>
+                  <input matInput formControlName="marca" placeholder="Ex: Fiat" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-md">
+                  <mat-label>Modelo</mat-label>
+                  <input matInput formControlName="modelo" placeholder="Ex: Argo" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-md">
+                  <mat-label>Cor</mat-label>
+                  <input matInput formControlName="cor" placeholder="Ex: Branco" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field-md">
+                  <mat-label>Placa</mat-label>
+                  <input matInput formControlName="placa" placeholder="ABC-1D23" />
+                </mat-form-field>
+
+                @if (podeEditar()) {
+                  <button mat-icon-button type="button" color="warn"
+                    (click)="removerVeiculo($index)"
+                    matTooltip="Remover veículo">
+                    <mat-icon>remove_circle</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (veiculosArray.length === 0) {
+              <p class="empty-hint">Nenhum veículo cadastrado.</p>
+            }
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 6 — Animais Domésticos
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <h2 class="section-title">Animais Domésticos</h2>
+
+          <div class="row-inline animais-row">
+            <mat-checkbox formControlName="possuiAnimais" color="primary">
+              Possui animais domésticos?
+            </mat-checkbox>
+
+            @if (form.get('possuiAnimais')?.value) {
+              <mat-form-field appearance="outline" class="field-sm">
+                <mat-label>Quantos?</mat-label>
+                <input matInput type="number" min="1" max="99" formControlName="quantidadeAnimais" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="field-grow">
+                <mat-label>Quais?</mat-label>
+                <input matInput formControlName="quaisAnimais" placeholder="Ex: 1 cachorro, 2 gatos" />
+              </mat-form-field>
+            }
+          </div>
+        </section>
+
+        <mat-divider />
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Seção 7 — Observações
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="form-section">
+          <h2 class="section-title">Observações</h2>
+          <mat-form-field appearance="outline" class="full-width">
+            <textarea matInput formControlName="observacoes" rows="4"
+              placeholder="Informações adicionais..."></textarea>
+            @if (form.get('observacoes')?.hasError('maxlength')) {
+              <mat-error>Máximo de 2000 caracteres</mat-error>
+            }
+          </mat-form-field>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             Feedback & Botões de ação
+             ═══════════════════════════════════════════════════════════════ -->
+        @if (mensagem()) {
+          <p class="feedback-message"
+            [class.sucesso]="mensagem()?.tipo === 'sucesso'"
+            [class.erro]="mensagem()?.tipo === 'erro'"
+            role="alert">
+            <mat-icon>{{ mensagem()?.tipo === 'sucesso' ? 'check_circle' : 'error_outline' }}</mat-icon>
+            {{ mensagem()?.texto }}
+          </p>
+        }
+
+        <div class="button-row">
+          @if (podeEditar()) {
+            <button mat-flat-button color="primary" type="submit" [disabled]="salvando()">
+              @if (salvando()) {
+                <mat-spinner diameter="20" />
+              } @else {
+                <ng-container>
+                  <mat-icon>save</mat-icon>
+                  {{ modoEdicao() ? 'Atualizar' : 'Salvar' }}
+                </ng-container>
+              }
+            </button>
+          }
+
+          <button mat-stroked-button type="button" (click)="limpar()">
+            <mat-icon>cleaning_services</mat-icon> Limpar
+          </button>
+
+          <a mat-stroked-button routerLink="/dashboard">
+            <mat-icon>logout</mat-icon> Sair
+          </a>
+        </div>
+
+      </form>
+
+      <mat-divider class="section-divider" />
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           Seção 8 — Pesquisa e Lista de Moradores
+           ═══════════════════════════════════════════════════════════════ -->
+      <section class="lista-section">
+        <form [formGroup]="buscaForm" class="busca-row">
+          <mat-form-field appearance="outline" class="busca-field">
+            <mat-label>Pesquisar — nome, bloco ou apto</mat-label>
+            <input matInput formControlName="termo" />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <button mat-stroked-button type="button" (click)="carregarLista()" [disabled]="carregando()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </form>
+
+        @if (carregando()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="moradores()" class="moradores-table">
+
+            <ng-container matColumnDef="bloco">
+              <th mat-header-cell *matHeaderCellDef>Bloco</th>
+              <td mat-cell *matCellDef="let m">{{ m.bloco }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="apartamento">
+              <th mat-header-cell *matHeaderCellDef>Apartamento</th>
+              <td mat-cell *matCellDef="let m">{{ m.apartamento }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="nome">
+              <th mat-header-cell *matHeaderCellDef>Nome do Morador</th>
+              <td mat-cell *matCellDef="let m">{{ m.nome }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="tipoOcupacao">
+              <th mat-header-cell *matHeaderCellDef>Tipo</th>
+              <td mat-cell *matCellDef="let m">{{ tipoLabel(m.tipoOcupacao) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="acoes">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let m">
+                <button mat-icon-button color="primary" type="button"
+                  (click)="editar(m.id)" matTooltip="Editar morador">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button type="button"
+                  (click)="imprimir(m.id)" matTooltip="Imprimir ficha">
+                  <mat-icon>print</mat-icon>
+                </button>
+                @if (podeExcluir()) {
+                  <button mat-icon-button color="warn" type="button"
+                    (click)="excluir(m.id)" matTooltip="Desativar morador">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+            <tr mat-row *matRowDef="let row; columns: colunas;"
+              [class.row-editando]="moradorEditandoId() === row.id"></tr>
+          </table>
+
+          @if (!carregando() && moradores().length === 0) {
+            <p class="empty-hint">Nenhum morador encontrado.</p>
+          }
+        </div>
+
+        <small class="total-hint">Total: {{ totalElementos() }} morador(es)</small>
+      </section>
+
+    </mat-card-content>
+  </mat-card>
+</div>

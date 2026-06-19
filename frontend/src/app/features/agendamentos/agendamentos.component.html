@@ -1,0 +1,277 @@
+<mat-card class="page-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>calendar_month</mat-icon>
+      Agendamentos de Espaços Comuns
+    </mat-card-title>
+  </mat-card-header>
+
+  @if (mensagem()) {
+    <div class="mensagem"
+         [class.sucesso]="mensagem()!.tipo === 'sucesso'"
+         [class.erro]="mensagem()!.tipo === 'erro'"
+         [class.info]="mensagem()!.tipo === 'info'">
+      {{ mensagem()!.texto }}
+    </div>
+  }
+
+  <!-- ── Formulário ─────────────────────────────────────────────────────── -->
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="form-registro">
+
+      <!-- Linha 1: Identificação -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-xs">
+          <mat-label>Código</mat-label>
+          <input matInput formControlName="codigo" readonly />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-lg">
+          <mat-label>Nome do Morador *</mat-label>
+          <input matInput formControlName="nomeMorador" maxlength="150" />
+          @if (form.get('nomeMorador')?.hasError('required') && form.get('nomeMorador')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-xs">
+          <mat-label>Bloco *</mat-label>
+          <input matInput formControlName="bloco" maxlength="10" />
+          @if (form.get('bloco')?.hasError('required') && form.get('bloco')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-xs">
+          <mat-label>Apartamento *</mat-label>
+          <input matInput formControlName="apartamento" maxlength="10" />
+          @if (form.get('apartamento')?.hasError('required') && form.get('apartamento')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Data Cadastro</mat-label>
+          <input matInput formControlName="dataCadastro" readonly />
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 2: Reserva -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Data da Reserva *</mat-label>
+          <input matInput type="date" formControlName="dataReserva" />
+          @if (form.get('dataReserva')?.hasError('required') && form.get('dataReserva')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Local da Reserva *</mat-label>
+          <mat-select formControlName="localReserva">
+            @for (local of locaisReserva; track local) {
+              <mat-option [value]="local">{{ local }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('localReserva')?.hasError('required') && form.get('localReserva')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Período *</mat-label>
+          <mat-select formControlName="periodo">
+            @for (p of periodos; track p) {
+              <mat-option [value]="p">{{ periodoLabels[p] }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('periodo')?.hasError('required') && form.get('periodo')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Telefone / WhatsApp</mat-label>
+          <input matInput formControlName="telefoneContato" maxlength="20" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>E-mail</mat-label>
+          <input matInput formControlName="emailContato" type="email" maxlength="255" />
+          @if (form.get('emailContato')?.hasError('email')) {
+            <mat-error>E-mail inválido</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 3: Observações -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Observações</mat-label>
+          <textarea matInput formControlName="observacoes" rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <!-- Painel WhatsApp -->
+      @if (editandoId()) {
+        <div class="whatsapp-panel">
+          <span class="whatsapp-titulo">
+            <mat-icon class="whatsapp-icon">chat</mat-icon>
+            Notificações WhatsApp
+          </span>
+          <div class="whatsapp-botoes">
+            <button mat-stroked-button type="button" color="primary"
+                    [disabled]="!temTelefone()"
+                    (click)="enviarTermo()"
+                    matTooltip="Envia o Termo de Responsabilidade via WhatsApp">
+              <mat-icon>description</mat-icon>
+              Enviar Termo
+            </button>
+            <button mat-stroked-button type="button" color="primary"
+                    [disabled]="!temTelefone()"
+                    (click)="solicitarLista()"
+                    matTooltip="Solicita a lista de convidados via WhatsApp">
+              <mat-icon>group</mat-icon>
+              Solicitar Lista
+            </button>
+            <button mat-stroked-button type="button" color="primary"
+                    [disabled]="!temTelefone()"
+                    (click)="enviarRegulamento()"
+                    matTooltip="Envia o Regulamento do espaço via WhatsApp">
+              <mat-icon>rule</mat-icon>
+              Enviar Regulamento
+            </button>
+          </div>
+          @if (statusWhatsApp()) {
+            <p class="whatsapp-status">{{ statusWhatsApp() }}</p>
+          }
+          @if (!temTelefone()) {
+            <p class="whatsapp-aviso">Informe o telefone para habilitar notificações.</p>
+          }
+        </div>
+      }
+
+    </form>
+  </mat-card-content>
+
+  <mat-divider />
+
+  <!-- ── Barra de Ações ─────────────────────────────────────────────────── -->
+  <div class="acoes-bar">
+    <!-- Filtro por data -->
+    <form [formGroup]="buscaForm" class="busca-form">
+      <mat-form-field appearance="outline" class="field-busca">
+        <mat-label>Buscar (nome, código, local)</mat-label>
+        <input matInput formControlName="termo" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field-data-busca">
+        <mat-label>Filtrar por Data</mat-label>
+        <input matInput type="date" formControlName="data" />
+      </mat-form-field>
+    </form>
+
+    <div class="botoes-acao">
+      <button mat-raised-button type="button" (click)="carregarLista()">
+        <mat-icon>search</mat-icon> Buscar
+      </button>
+
+      @if (podeRelatorio()) {
+        <button mat-raised-button type="button" color="accent"
+                matTooltip="Restrito a Admins e Síndicos">
+          <mat-icon>picture_as_pdf</mat-icon> Relatório
+        </button>
+      }
+
+      @if (temSelecionado()) {
+        <button mat-raised-button type="button" color="primary" (click)="visualizar()">
+          <mat-icon>visibility</mat-icon> Visualizar
+        </button>
+      }
+
+      @if (podeRegistrar()) {
+        <button mat-raised-button type="submit" color="primary"
+                form="ngForm" [disabled]="!podeSalvar()"
+                (click)="salvar()">
+          <mat-icon>save</mat-icon>
+          @if (salvando()) { Salvando... } @else { Salvar }
+        </button>
+      }
+
+      @if (podeExcluir() && (editandoId() || temSelecionado())) {
+        <button mat-raised-button type="button" color="warn" (click)="excluir()">
+          <mat-icon>delete</mat-icon> Excluir
+        </button>
+      }
+
+      <button mat-stroked-button type="button" (click)="novo()">
+        <mat-icon>clear</mat-icon> Sair
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Tabela ─────────────────────────────────────────────────────────── -->
+  <div class="tabela-wrapper">
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <table mat-table [dataSource]="agendamentos()" class="tabela-agendamentos">
+
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Código</th>
+        <td mat-cell *matCellDef="let ag">{{ ag.codigo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nomeMorador">
+        <th mat-header-cell *matHeaderCellDef>Nome Morador</th>
+        <td mat-cell *matCellDef="let ag">{{ ag.nomeMorador }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="bloco">
+        <th mat-header-cell *matHeaderCellDef>Bloco</th>
+        <td mat-cell *matCellDef="let ag">{{ ag.bloco }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="apartamento">
+        <th mat-header-cell *matHeaderCellDef>Apto</th>
+        <td mat-cell *matCellDef="let ag">{{ ag.apartamento }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="criadoEm">
+        <th mat-header-cell *matHeaderCellDef>Data Cadastro</th>
+        <td mat-cell *matCellDef="let ag">{{ formatarData(ag.criadoEm) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="dataReserva">
+        <th mat-header-cell *matHeaderCellDef>Data Reserva</th>
+        <td mat-cell *matCellDef="let ag">{{ formatarDataReserva(ag.dataReserva) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="localReserva">
+        <th mat-header-cell *matHeaderCellDef>Local</th>
+        <td mat-cell *matCellDef="let ag">{{ ag.localReserva }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="periodo">
+        <th mat-header-cell *matHeaderCellDef>Período</th>
+        <td mat-cell *matCellDef="let ag">{{ periodoLabel(ag.periodo) }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let ag; columns: colunas;"
+          [class.linha-selecionada]="selecionado()?.id === ag.id"
+          (click)="selecionarLinha(ag)"></tr>
+    </table>
+
+    @if (!carregando() && agendamentos().length === 0) {
+      <p class="sem-registros">Nenhum agendamento encontrado.</p>
+    }
+
+    @if (totalElementos() > 0) {
+      <p class="total-registros">Total: {{ totalElementos() }} agendamento(s)</p>
+    }
+  </div>
+
+</mat-card>

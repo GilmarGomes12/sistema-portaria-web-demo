@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# EXEMPLO de configuração local — copie para application-local.properties
+# e preencha com seus valores. Este arquivo É versionado; application-local.properties NÃO É.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# JWT — gere um secret forte com: openssl rand -base64 32
+JWT_SECRET=TROQUE-POR-UMA-CHAVE-DE-256-BITS
+
+# ── E-mail (opcional em dev) ──────────────────────────────────────────────────
+# Provedores recomendados para produção (têm planos gratuitos):
+#   - Brevo (Sendinblue): app.brevo.com          → 300 e-mails/dia grátis
+#   - Mailgun:            mailgun.com             → 1.000 e-mails/mês grátis
+#   - Amazon SES:         aws.amazon.com/ses      → 62.000 e-mails/mês grátis (EC2)
+#   - Gmail pessoal:      só para dev/testes
+#
+# Sem MAIL_HOST definido, o código de recuperação é impresso apenas no log.
+
+# Exemplo com Brevo (recomendado para produção):
+# MAIL_HOST=smtp-relay.brevo.com
+# MAIL_PORT=587
+# MAIL_USERNAME=seu-login@brevo.com
+# MAIL_PASSWORD=sua-chave-smtp-brevo
+
+# Exemplo com Gmail (somente dev — use Senha de App):
+# MAIL_HOST=smtp.gmail.com
+# MAIL_PORT=587
+# MAIL_USERNAME=seuemail@gmail.com
+# MAIL_PASSWORD=senha-de-app-16-caracteres

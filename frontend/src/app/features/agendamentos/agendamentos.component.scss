@@ -1,0 +1,153 @@
+.page-card {
+  margin: 1.5rem;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+  }
+}
+
+.mensagem {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+
+  &.sucesso { background: #e8f5e9; color: #2e7d32; }
+  &.erro    { background: #ffebee; color: #c62828; }
+  &.info    { background: #e3f2fd; color: #1565c0; }
+}
+
+/* ── Formulário ──────────────────────────────────────────────────────────── */
+.form-registro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.field-xs   { flex: 0 0 100px;  min-width: 90px; }
+.field-sm   { flex: 0 0 160px;  min-width: 130px; }
+.field-md   { flex: 1 1 200px;  min-width: 160px; }
+.field-lg   { flex: 2 1 260px;  min-width: 200px; }
+.field-full { flex: 1 1 100%;   min-width: 160px; }
+
+/* ── Painel WhatsApp ─────────────────────────────────────────────────────── */
+.whatsapp-panel {
+  background: #f1f8e9;
+  border: 1px solid #aed581;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.whatsapp-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #33691e;
+}
+
+.whatsapp-icon {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+  color: #33691e;
+}
+
+.whatsapp-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.whatsapp-status {
+  font-size: 0.85rem;
+  color: #2e7d32;
+  margin: 0;
+}
+
+.whatsapp-aviso {
+  font-size: 0.8rem;
+  color: #bf360c;
+  margin: 0;
+}
+
+/* ── Barra de Ações ──────────────────────────────────────────────────────── */
+.acoes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+}
+
+.busca-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.field-busca      { flex: 1 1 220px; min-width: 180px; }
+.field-data-busca { flex: 0 0 180px; min-width: 150px; }
+
+.botoes-acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* ── Tabela ──────────────────────────────────────────────────────────────── */
+.tabela-wrapper {
+  overflow-x: auto;
+  padding: 0 1rem 1rem;
+}
+
+.tabela-agendamentos {
+  width: 100%;
+  min-width: 700px;
+}
+
+tr.mat-mdc-row {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+tr.mat-mdc-row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.linha-selecionada {
+  background: rgba(25, 118, 210, 0.1) !important;
+}
+
+.sem-registros {
+  text-align: center;
+  color: rgba(0, 0, 0, 0.5);
+  padding: 2rem;
+  font-size: 0.95rem;
+}
+
+.total-registros {
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.55);
+  text-align: right;
+  margin-top: 0.5rem;
+}

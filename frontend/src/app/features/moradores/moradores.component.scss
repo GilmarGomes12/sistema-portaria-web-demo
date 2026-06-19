@@ -1,0 +1,207 @@
+.moradores-container {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.moradores-card {
+  border-radius: 12px;
+}
+
+// ── Cabeçalho ──────────────────────────────────────────────────────────────
+
+.card-header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 16px;
+}
+
+.avatar-wrapper {
+  background: var(--mdc-filled-button-container-color, #1976d2);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-icon {
+  color: #fff;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.card-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.edit-badge {
+  font-size: 0.78rem;
+  color: var(--mat-sys-secondary, #616161);
+  margin-top: 2px;
+}
+
+// ── Seções ─────────────────────────────────────────────────────────────────
+
+.form-section {
+  padding: 16px 0 8px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--mat-sys-primary, #1976d2);
+  margin: 0 0 12px;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.add-btn {
+  height: 36px;
+  font-size: 0.85rem;
+}
+
+// ── Layouts de linha ───────────────────────────────────────────────────────
+
+.row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.full-width  { width: 100%; }
+.field-grow  { flex: 1 1 200px; min-width: 180px; }
+.field-tipo  { flex: 0 0 155px; min-width: 145px; }
+.field-sm    { flex: 0 0 110px; min-width: 90px; }
+.field-md    { flex: 0 1 160px; min-width: 130px; }
+.field-date  { flex: 0 0 210px; min-width: 190px; }
+.field-phone { flex: 0 1 230px; min-width: 200px; }
+
+// ── Subformulários (ocupantes / veículos) ──────────────────────────────────
+
+.subform-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px;
+  background: var(--mat-sys-surface-container-low, #f5f5f5);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+// ── Animais ────────────────────────────────────────────────────────────────
+
+.animais-row {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+// ── Botões rodapé ──────────────────────────────────────────────────────────
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+// ── Feedback ───────────────────────────────────────────────────────────────
+
+.feedback-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+
+  &.sucesso { background: #e8f5e9; color: #2e7d32; }
+  &.erro    { background: #ffebee; color: #c62828; }
+}
+
+// ── Separadores ────────────────────────────────────────────────────────────
+
+.section-divider {
+  margin: 24px 0;
+}
+
+// ── Seção de listagem ──────────────────────────────────────────────────────
+
+.lista-section {
+  padding-top: 8px;
+}
+
+.busca-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.busca-field {
+  flex: 1;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+}
+
+.moradores-table {
+  width: 100%;
+}
+
+.row-editando {
+  background: rgba(25, 118, 210, 0.08);
+}
+
+.empty-hint {
+  text-align: center;
+  color: var(--mat-sys-secondary, #757575);
+  padding: 24px;
+  font-size: 0.9rem;
+}
+
+.total-hint {
+  display: block;
+  text-align: right;
+  color: var(--mat-sys-secondary, #757575);
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
+
+// ── Responsividade ─────────────────────────────────────────────────────────
+
+@media (max-width: 600px) {
+  .moradores-container {
+    padding: 12px;
+  }
+
+  .row-inline,
+  .subform-row {
+    flex-direction: column;
+  }
+
+  .field-sm,
+  .field-md,
+  .field-date,
+  .field-phone,
+  .field-grow {
+    width: 100%;
+    flex: none;
+  }
+}

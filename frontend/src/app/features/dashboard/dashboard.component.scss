@@ -1,0 +1,39 @@
+.dashboard-header {
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: 1.6rem;
+    margin: 0 0 4px;
+  }
+
+  .subtitle {
+    color: var(--portaria-card-subtitle);
+    margin: 0;
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.module-card {
+  cursor: default;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Estilos para os alertas de Placa */
+::ng-deep .snackbar-success {
+  background-color: #43a047 !important;
+  color: white !important;
+}
+
+::ng-deep .snackbar-error {
+  background-color: #e53935 !important;
+  color: white !important;
+}

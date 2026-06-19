@@ -1,0 +1,368 @@
+<mat-card class="page-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>engineering</mat-icon>
+      Prestadores de Serviço
+    </mat-card-title>
+  </mat-card-header>
+
+  @if (mensagem()) {
+    <div class="mensagem" [class.sucesso]="mensagem()!.tipo === 'sucesso'"
+         [class.erro]="mensagem()!.tipo === 'erro'"
+         [class.info]="mensagem()!.tipo === 'info'">
+      {{ mensagem()!.texto }}
+    </div>
+  }
+
+  <!-- ── Formulário de Registro ─────────────────────────────────────────── -->
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="registrar()" class="form-registro">
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Nome do Prestador *</mat-label>
+          <input matInput formControlName="nomePrestador" maxlength="150" />
+          @if (form.get('nomePrestador')?.hasError('required') && form.get('nomePrestador')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Empresa</mat-label>
+          <input matInput formControlName="nomeEmpresa" maxlength="150" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>RG *</mat-label>
+          <input matInput formControlName="rg" maxlength="30" />
+          @if (form.get('rg')?.hasError('required') && form.get('rg')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Telefone *</mat-label>
+          <input matInput formControlName="telefone" maxlength="20" />
+          @if (form.get('telefone')?.hasError('required') && form.get('telefone')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Tipo de Serviço</mat-label>
+          <input matInput formControlName="tipoServico" maxlength="200"
+                 placeholder="Ex.: Manutenção elétrica" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Local *</mat-label>
+          <mat-select formControlName="localServico">
+            @for (opt of localOptions; track opt.value) {
+              <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (mostrarBloco()) {
+          <mat-form-field appearance="outline" class="field-xs">
+            <mat-label>Bloco</mat-label>
+            <input matInput formControlName="bloco" maxlength="10" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="field-xs">
+            <mat-label>Apartamento</mat-label>
+            <input matInput formControlName="apartamento" maxlength="10" />
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Quem Autorizou *</mat-label>
+          <input matInput formControlName="quemAutorizou" maxlength="150" />
+          @if (form.get('quemAutorizou')?.hasError('required') && form.get('quemAutorizou')?.touched) {
+            <mat-error>Campo obrigatório</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Entrada</mat-label>
+          <input matInput formControlName="dataHoraEntrada" readonly />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Observações</mat-label>
+          <textarea matInput formControlName="observacoes" rows="2" maxlength="500"></textarea>
+        </mat-form-field>
+      </div>
+
+      <!-- Botões do formulário -->
+      <div class="form-actions">
+        @if (podeRegistrar()) {
+          <button mat-raised-button color="primary" type="submit"
+                  [disabled]="form.invalid || salvando()">
+            <mat-icon>{{ editandoId() !== null ? 'save' : 'how_to_reg' }}</mat-icon>
+            {{ editandoId() !== null ? 'Salvar Alteração' : 'Registrar Entrada' }}
+          </button>
+        }
+
+        @if (selecionado() && !selecionado()!.dataHoraSaida) {
+          <button mat-raised-button color="accent" type="button"
+                  (click)="registrarSaida()" [disabled]="salvando()">
+            <mat-icon>exit_to_app</mat-icon>
+            Registrar Saída
+          </button>
+        }
+
+        @if (selecionado()) {
+          <button mat-stroked-button color="primary" type="button"
+                  (click)="visualizarDetalhes()" [disabled]="carregandoDetalhe()">
+            <mat-icon>visibility</mat-icon>
+            Detalhes
+          </button>
+        }
+
+        @if (selecionado() && podeExcluir()) {
+          <button mat-stroked-button color="warn" type="button"
+                  (click)="excluir()" [disabled]="salvando()">
+            <mat-icon>delete</mat-icon>
+            Excluir
+          </button>
+        }
+
+        @if (podeRelatorio()) {
+          <button mat-stroked-button type="button" class="btn-relatorio"
+                  matTooltip="Relatório disponível para Admin e Síndico">
+            <mat-icon>picture_as_pdf</mat-icon>
+            Relatório PDF
+          </button>
+        }
+
+        <button mat-button type="button" (click)="limpar()">
+          <mat-icon>clear</mat-icon>
+          Limpar
+        </button>
+      </div>
+    </form>
+
+    <mat-divider></mat-divider>
+
+    <!-- ── Filtros ────────────────────────────────────────────────────────── -->
+    <div class="filtros-section">
+      <div class="filtros-periodo">
+        <span class="filtros-label">Período:</span>
+        <button mat-stroked-button [class.ativo]="filtroPeriodo() === 'hoje'"
+                (click)="aplicarFiltro('hoje')">Hoje</button>
+        <button mat-stroked-button [class.ativo]="filtroPeriodo() === 'ontem'"
+                (click)="aplicarFiltro('ontem')">Ontem</button>
+        <button mat-stroked-button [class.ativo]="filtroPeriodo() === '7dias'"
+                (click)="aplicarFiltro('7dias')">7 dias</button>
+        <button mat-stroked-button [class.ativo]="filtroPeriodo() === '30dias'"
+                (click)="aplicarFiltro('30dias')">30 dias</button>
+        @if (filtroPeriodo()) {
+          <button mat-icon-button matTooltip="Limpar período"
+                  (click)="aplicarFiltro(null)">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <form [formGroup]="buscaForm" class="filtros-busca">
+        <mat-form-field appearance="outline" class="field-busca">
+          <mat-label>Buscar por empresa ou prestador</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput formControlName="termo" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-categoria">
+          <mat-label>Categoria</mat-label>
+          <mat-select formControlName="categoria">
+            <mat-option [value]="null">Todas</mat-option>
+            @for (cat of categorias; track cat) {
+              <mat-option [value]="cat">{{ categoriaLabels[cat] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-icon-button matTooltip="Limpar filtros" type="button"
+                (click)="limparFiltros()">
+          <mat-icon>filter_alt_off</mat-icon>
+        </button>
+      </form>
+    </div>
+
+    <!-- ── Tabela ─────────────────────────────────────────────────────────── -->
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="prestadores()" class="tabela-prestadores">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nomeEmpresa">
+          <th mat-header-cell *matHeaderCellDef>Empresa</th>
+          <td mat-cell *matCellDef="let row">{{ row.nomeEmpresa || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nomePrestador">
+          <th mat-header-cell *matHeaderCellDef>Prestador</th>
+          <td mat-cell *matCellDef="let row">{{ row.nomePrestador }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="rg">
+          <th mat-header-cell *matHeaderCellDef>RG</th>
+          <td mat-cell *matCellDef="let row">{{ row.rg }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="telefone">
+          <th mat-header-cell *matHeaderCellDef>Telefone</th>
+          <td mat-cell *matCellDef="let row">{{ row.telefone }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="servico">
+          <th mat-header-cell *matHeaderCellDef>Serviço</th>
+          <td mat-cell *matCellDef="let row">{{ row.servico || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="localServico">
+          <th mat-header-cell *matHeaderCellDef>Local</th>
+          <td mat-cell *matCellDef="let row">{{ row.localServico === 'APARTAMENTO' ? 'Apartamento' : 'Condomínio' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="bloco">
+          <th mat-header-cell *matHeaderCellDef>Bloco</th>
+          <td mat-cell *matCellDef="let row">{{ row.bloco || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="apartamento">
+          <th mat-header-cell *matHeaderCellDef>Apto</th>
+          <td mat-cell *matCellDef="let row">{{ row.apartamento || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataHoraEntrada">
+          <th mat-header-cell *matHeaderCellDef>Entrada</th>
+          <td mat-cell *matCellDef="let row">{{ formatarDataHora(row.dataHoraEntrada) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataHoraSaida">
+          <th mat-header-cell *matHeaderCellDef>Saída</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.dataHoraSaida) {
+              {{ formatarDataHora(row.dataHoraSaida) }}
+            } @else {
+              <span class="pendente">Em andamento</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="quemAutorizou">
+          <th mat-header-cell *matHeaderCellDef>Autorizou</th>
+          <td mat-cell *matCellDef="let row">{{ row.quemAutorizou }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas"
+            (click)="selecionarLinha(row)"
+            (keydown.enter)="selecionarLinha(row)"
+            tabindex="0"
+            [class.selecionada]="isSelecionada(row)"></tr>
+
+        <tr class="mat-row sem-dados" *matNoDataRow>
+          <td [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="total-info">
+      Total: <strong>{{ totalElementos() }}</strong> registro(s)
+    </div>
+
+    <!-- ── Painel de Detalhes ─────────────────────────────────────────────── -->
+    @if (detalhe()) {
+      <mat-divider></mat-divider>
+      <mat-card class="detalhe-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>info</mat-icon>
+            Detalhes do Registro
+          </mat-card-title>
+          <button mat-icon-button class="btn-fechar" (click)="fecharDetalhe()"
+                  matTooltip="Fechar detalhes">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content class="detalhe-grid">
+          <div class="detalhe-item">
+            <span class="detalhe-label">Prestador</span>
+            <span class="detalhe-valor">{{ detalhe()!.nomePrestador }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Empresa</span>
+            <span class="detalhe-valor">{{ detalhe()!.nomeEmpresa || '—' }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">RG</span>
+            <span class="detalhe-valor">{{ detalhe()!.rg }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Telefone</span>
+            <span class="detalhe-valor">{{ detalhe()!.telefone }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Categoria</span>
+            <span class="detalhe-valor">{{ formatarCategoria(detalhe()!.categoria) }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Serviço</span>
+            <span class="detalhe-valor">{{ detalhe()!.servico || '—' }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Local</span>
+            <span class="detalhe-valor">{{ formatarLocal(detalhe()!) }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Morador</span>
+            <span class="detalhe-valor">{{ detalhe()!.nomeMorador || '—' }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Entrada</span>
+            <span class="detalhe-valor">{{ formatarDataHora(detalhe()!.dataHoraEntrada) }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Saída</span>
+            <span class="detalhe-valor">{{ detalhe()!.dataHoraSaida ? formatarDataHora(detalhe()!.dataHoraSaida!) : 'Em andamento' }}</span>
+          </div>
+          <div class="detalhe-item">
+            <span class="detalhe-label">Autorizou</span>
+            <span class="detalhe-valor">{{ detalhe()!.quemAutorizou }}</span>
+          </div>
+          @if (detalhe()!.totalVisitas !== undefined) {
+            <div class="detalhe-item">
+              <span class="detalhe-label">Total de visitas (perfil)</span>
+              <span class="detalhe-valor">{{ detalhe()!.totalVisitas }}</span>
+            </div>
+          }
+          @if (detalhe()!.observacoes) {
+            <div class="detalhe-item detalhe-full">
+              <span class="detalhe-label">Observações</span>
+              <span class="detalhe-valor">{{ detalhe()!.observacoes }}</span>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (carregandoDetalhe()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+  </mat-card-content>
+</mat-card>

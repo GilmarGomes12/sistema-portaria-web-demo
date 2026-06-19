@@ -1,0 +1,75 @@
+<mat-sidenav-container class="shell-container">
+
+  <mat-sidenav
+    #sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile() && sidenavOpened()"
+    class="sidenav"
+  >
+    <div class="sidenav-header">
+      <mat-icon class="brand-icon">security</mat-icon>
+      <span class="brand-name">Portaria Web</span>
+    </div>
+
+    <mat-nav-list>
+      @for (item of visibleNavItems; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive="active-link"
+          (click)="isMobile() && sidenav.close()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" class="toolbar">
+      <button
+        mat-icon-button
+        aria-label="Alternar menu lateral"
+        (click)="isMobile() ? sidenav.toggle() : toggleSidenav()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="toolbar-title">Sistema de Portaria</span>
+      <span class="toolbar-spacer"></span>
+
+      <button
+        mat-icon-button
+        (click)="themeService.toggle()"
+        [matTooltip]="themeService.isDark() ? 'Mudar para tema claro' : 'Mudar para tema escuro'"
+        aria-label="Alternar tema claro/escuro"
+      >
+        <mat-icon>{{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
+        <mat-icon>account_circle</mat-icon>
+        <span class="username">{{ nomeUsuario }}</span>
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <div class="user-menu-info">
+          <strong>{{ nomeUsuario }}</strong>
+          <small>{{ perfilUsuario }}</small>
+        </div>
+        <mat-divider />
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Sair
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

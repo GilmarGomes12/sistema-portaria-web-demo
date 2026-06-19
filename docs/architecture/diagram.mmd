@@ -1,0 +1,55 @@
+graph TB
+    subgraph Client["🌐 Cliente (Navegador)"]
+        direction TB
+        A["Angular 19 + SSR\nAngular Material M3\nTypeScript · Signals"]
+        A_sub["AuthService · TokenService\nAuthGuard · RoleGuard\nJWT Interceptor (auto-refresh)\nChart.js · ng2-charts"]
+    end
+
+    subgraph Backend["⚙️ Backend — Spring Boot 3.5 · Java 25"]
+        direction TB
+        SEC["🔒 Security Layer\nSpring Security\nJwtAuthFilter · JwtService\nBCrypt · RBAC"]
+        CTRL["📡 Controllers / REST API\nAuthController\nSpringDoc OpenAPI 3"]
+        SVC["🧩 Services\nAuthService\nUsuarioDetailsService"]
+        DOM["🗄️ Domain\nUsuario · PerfilUsuario\nUsuarioRepository"]
+        VALID["✅ Validation\nJakarta Bean Validation"]
+        FLY["📦 Flyway Migrations\nV1, V2..."]
+    end
+
+    subgraph Data["💾 Dados & Armazenamento"]
+        PG[("PostgreSQL 16\n:5432\nportaria DB")]
+        RD[("Redis 7\n:6379\nJWT Blacklist\nCache")]
+        MIO[("MinIO\n:9000 API\n:9001 Console\nS3-compatible\nImagens/Docs")]
+    end
+
+    subgraph Future["🔭 Serviços Futuros"]
+        OCR["OCR Service\nFastAPI · Python\nLeitura de Documentos"]
+        MIG["Migrador CLI\nJava\nSQLite → PostgreSQL"]
+    end
+
+    subgraph DevOps["🐳 DevOps"]
+        DC["Docker Compose\nprofile: full"]
+        K8S["Kubernetes\n/k8s"]
+    end
+
+    A --> |"HTTPS / REST + JWT\n:8080"| SEC
+    SEC --> CTRL
+    CTRL --> SVC
+    SVC --> DOM
+    DOM --> |"JPA / Hibernate"| PG
+    FLY --> PG
+    SEC --> |"Blacklist / Cache"| RD
+    SVC --> |"Upload / Download"| MIO
+
+    OCR -.->|"futuro"| Backend
+    MIG -.->|"futuro"| PG
+
+    DC -.- Backend
+    DC -.- Data
+    K8S -.- Backend
+    K8S -.- Data
+
+    style Client fill:#1a2b4a,stroke:#4dabf7,color:#e8f4fd
+    style Backend fill:#1a3a2a,stroke:#51cf66,color:#d3f9d8
+    style Data fill:#3a1a2a,stroke:#f06595,color:#fce8f0
+    style Future fill:#2a2a1a,stroke:#fab005,color:#fff3cd
+    style DevOps fill:#1a2a3a,stroke:#74c0fc,color:#e7f5ff

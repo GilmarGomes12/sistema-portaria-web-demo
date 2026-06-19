@@ -1,0 +1,145 @@
+.recuperar-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--portaria-login-bg);
+  padding: 16px;
+}
+
+.recuperar-card {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.card-header-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 24px 0 8px;
+  gap: 8px;
+}
+
+.logo-icon {
+  font-size: 3rem;
+  width: 3rem;
+  height: 3rem;
+  color: var(--portaria-logo-color);
+}
+
+.card-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  margin: 0;
+  color: var(--portaria-card-title);
+}
+
+mat-card-content {
+  padding: 0 16px 24px;
+}
+
+.tabs {
+  margin-top: 8px;
+}
+
+.tab-content {
+  padding: 20px 8px 8px;
+}
+
+.tab-desc {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--portaria-card-subtitle);
+  margin: 0 0 20px;
+  line-height: 1.4;
+
+  mat-icon {
+    font-size: 1.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+
+  button,
+  a {
+    flex: 1;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    mat-spinner {
+      display: inline-block;
+    }
+  }
+}
+
+.teste-email-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+
+    mat-spinner {
+      display: inline-block;
+    }
+  }
+}
+
+.feedback-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.875rem;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  line-height: 1.4;
+
+  mat-icon {
+    font-size: 1.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  &.sucesso {
+    color: #2e7d32;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+  }
+
+  &.erro {
+    color: #c62828;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+  }
+
+  &.feedback-small {
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+}

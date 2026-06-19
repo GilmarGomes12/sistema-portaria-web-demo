@@ -1,0 +1,112 @@
+.shell-container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 240px;
+  background: var(--portaria-sidenav-bg);
+  color: var(--portaria-sidenav-color);
+  border-right: none;
+}
+
+.sidenav-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.brand-icon {
+  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.brand-name {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+mat-nav-list {
+  padding-top: 8px;
+
+  a[mat-list-item] {
+    color: var(--portaria-sidenav-color);
+    opacity: 0.85;
+    border-radius: 8px;
+    margin: 2px 8px;
+    width: calc(100% - 16px);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--portaria-sidenav-color);
+    }
+
+    &.active-link {
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--portaria-sidenav-color);
+      font-weight: 500;
+    }
+
+    mat-icon {
+      color: inherit;
+    }
+  }
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toolbar-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.username {
+  margin: 0 2px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-info {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 8px;
+  pointer-events: none;
+  opacity: 0.87;
+
+  strong {
+    font-size: 0.95rem;
+    color: var(--portaria-card-title);
+  }
+
+  small {
+    font-size: 0.8rem;
+    color: var(--portaria-card-subtitle);
+  }
+}
+
+.main-content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}

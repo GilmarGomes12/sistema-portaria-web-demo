@@ -1,0 +1,249 @@
+<div class="visitantes-container">
+
+  <!-- Cabeçalho da página -->
+  <div class="page-header">
+    <div class="page-title">
+      <mat-icon>badge</mat-icon>
+      <h1>Registro de Visitantes</h1>
+    </div>
+  </div>
+
+  <!-- Mensagem de feedback -->
+  @if (mensagem(); as msg) {
+    <div class="mensagem" [class.sucesso]="msg.tipo === 'sucesso'" [class.erro]="msg.tipo === 'erro'">
+      <mat-icon>{{ msg.tipo === 'sucesso' ? 'check_circle' : 'error' }}</mat-icon>
+      <span>{{ msg.texto }}</span>
+    </div>
+  }
+
+  <!-- Formulário de registro -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>{{ modoEdicao() ? 'edit' : 'person_add' }}</mat-icon>
+        {{ modoEdicao() ? 'Editar Visita' : 'Nova Visita' }}
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+
+        <!-- Linha 1: Código, Nome, Bloco, Apartamento, Data, Hora de Entrada, Quem Autorizou -->
+        <div class="form-row campos-principais">
+
+          <mat-form-field appearance="outline" class="campo-codigo">
+            <mat-label>Código</mat-label>
+            <input matInput formControlName="codigo" placeholder="Gerado automaticamente" maxlength="50" />
+            <mat-hint>Deixe em branco</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-nome">
+            <mat-label>Nome do Visitante</mat-label>
+            <input matInput formControlName="nomeVisitante" maxlength="150" required />
+            @if (form.get('nomeVisitante')?.hasError('required') && form.get('nomeVisitante')?.touched) {
+              <mat-error>Nome é obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-bloco">
+            <mat-label>Bloco</mat-label>
+            <input matInput formControlName="bloco" maxlength="10" required />
+            @if (form.get('bloco')?.hasError('required') && form.get('bloco')?.touched) {
+              <mat-error>Obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-apto">
+            <mat-label>Apartamento</mat-label>
+            <input matInput formControlName="apartamento" maxlength="10" required />
+            @if (form.get('apartamento')?.hasError('required') && form.get('apartamento')?.touched) {
+              <mat-error>Obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-data">
+            <mat-label>Data da Visita</mat-label>
+            <input matInput formControlName="dataVisita" type="date" />
+            <mat-hint>Padrão: hoje</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-hora">
+            <mat-label>Hora de Entrada</mat-label>
+            <input matInput formControlName="horaEntrada" type="time" />
+            <mat-hint>Padrão: agora</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo-autoriza">
+            <mat-label>Quem Autorizou</mat-label>
+            <input matInput formControlName="quemAutorizou" maxlength="150" required />
+            @if (form.get('quemAutorizou')?.hasError('required') && form.get('quemAutorizou')?.touched) {
+              <mat-error>Obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+        </div>
+
+        <!-- Observações -->
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="campo-observacoes">
+            <mat-label>Observações</mat-label>
+            <textarea matInput formControlName="observacoes" rows="3" maxlength="2000"></textarea>
+          </mat-form-field>
+        </div>
+
+        <!-- Botões de ação do formulário -->
+        <div class="form-acoes">
+          @if (podeRegistrar()) {
+            <button mat-raised-button color="primary" type="submit" [disabled]="salvando()">
+              <mat-icon>{{ modoEdicao() ? 'save' : 'how_to_reg' }}</mat-icon>
+              {{ modoEdicao() ? 'Salvar Alterações' : 'Registrar Entrada' }}
+            </button>
+          }
+
+          @if (modoEdicao() && podeRegistrar()) {
+            <button mat-stroked-button color="accent" type="button"
+                    [disabled]="salvando() || !!visitaSelecionada()?.horaSaida"
+                    (click)="registrarSaida()"
+                    [matTooltip]="visitaSelecionada()?.horaSaida ? 'Saída já registrada' : 'Registrar saída agora'">
+              <mat-icon>logout</mat-icon>
+              Registrar Saída
+            </button>
+          }
+
+          @if (modoEdicao() && podeExcluir()) {
+            <button mat-stroked-button color="warn" type="button"
+                    [disabled]="salvando()"
+                    (click)="excluir()"
+                    matTooltip="Excluir esta visita">
+              <mat-icon>delete</mat-icon>
+              Excluir
+            </button>
+          }
+
+          <button mat-stroked-button type="button" (click)="novaVisita()">
+            <mat-icon>add_circle_outline</mat-icon>
+            Nova Visita
+          </button>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Seção de busca e listagem -->
+  <mat-card class="lista-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>search</mat-icon>
+        Buscar Visitas
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <!-- Campo de busca -->
+      <form [formGroup]="buscaForm" class="busca-row">
+        <mat-form-field appearance="outline" class="campo-busca">
+          <mat-label>Nome do Visitante ou Código</mat-label>
+          <input matInput formControlName="termo" placeholder="Digite para buscar..." />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <button mat-raised-button color="primary" type="button" (click)="carregarLista()">
+          <mat-icon>search</mat-icon>
+          Buscar
+        </button>
+      </form>
+
+      <!-- Barra de progresso -->
+      @if (carregando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <!-- Total de resultados -->
+      @if (totalElementos() > 0) {
+        <p class="total-resultados">
+          {{ totalElementos() }} visita(s) encontrada(s)
+        </p>
+      }
+
+      <!-- Tabela de visitas -->
+      <div class="tabela-wrapper">
+        <table mat-table [dataSource]="visitas()" class="visitas-table">
+
+          <ng-container matColumnDef="codigo">
+            <th mat-header-cell *matHeaderCellDef>Código</th>
+            <td mat-cell *matCellDef="let v">{{ v.codigo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nomeVisitante">
+            <th mat-header-cell *matHeaderCellDef>Nome Visitante</th>
+            <td mat-cell *matCellDef="let v">{{ v.nomeVisitante }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="bloco">
+            <th mat-header-cell *matHeaderCellDef>Bloco</th>
+            <td mat-cell *matCellDef="let v">{{ v.bloco }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="apartamento">
+            <th mat-header-cell *matHeaderCellDef>Apartamento</th>
+            <td mat-cell *matCellDef="let v">{{ v.apartamento }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="dataVisita">
+            <th mat-header-cell *matHeaderCellDef>Data da Visita</th>
+            <td mat-cell *matCellDef="let v">{{ formatarData(v.dataVisita) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="horaEntrada">
+            <th mat-header-cell *matHeaderCellDef>Hora Entrada</th>
+            <td mat-cell *matCellDef="let v">{{ formatarHora(v.horaEntrada) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="horaSaida">
+            <th mat-header-cell *matHeaderCellDef>Hora Saída</th>
+            <td mat-cell *matCellDef="let v">
+              @if (v.horaSaida) {
+                <span class="saida-registrada">{{ formatarHora(v.horaSaida) }}</span>
+              } @else {
+                <span class="saida-pendente" matTooltip="Saída ainda não registrada">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="quemAutorizou">
+            <th mat-header-cell *matHeaderCellDef>Quem Autorizou</th>
+            <td mat-cell *matCellDef="let v">{{ v.quemAutorizou }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef>Ações</th>
+            <td mat-cell *matCellDef="let v">
+              <button mat-icon-button color="primary"
+                      (click)="selecionarVisita(v)"
+                      matTooltip="Visualizar / Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+          <tr mat-row *matRowDef="let row; columns: colunas;"
+              [class.linha-selecionada]="visitaSelecionada()?.id === row.id"
+              (click)="selecionarVisita(row)">
+          </tr>
+
+          <!-- Linha vazia -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell sem-dados" [attr.colspan]="colunas.length">
+              Nenhuma visita encontrada.
+            </td>
+          </tr>
+
+        </table>
+      </div>
+
+    </mat-card-content>
+  </mat-card>
+
+</div>

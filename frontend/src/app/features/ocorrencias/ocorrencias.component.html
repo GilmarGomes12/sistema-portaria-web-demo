@@ -1,0 +1,411 @@
+<mat-card class="page-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>warning_amber</mat-icon>
+      Registro de Ocorrências
+    </mat-card-title>
+    <mat-card-subtitle>
+      Registre, pesquise e acompanhe as ocorrências do condomínio
+    </mat-card-subtitle>
+  </mat-card-header>
+  <br>
+
+  @if (carregando() || salvando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-card-content>
+    <!-- ── Feedback ──────────────────────────────────────────────────────── -->
+    @if (mensagem()) {
+      <div class="feedback" [class]="'feedback--' + mensagem()!.tipo">
+        <mat-icon>{{
+          mensagem()!.tipo === "sucesso"
+            ? "check_circle"
+            : mensagem()!.tipo === "info"
+              ? "info"
+              : "error"
+        }}</mat-icon>
+        <span>{{ mensagem()!.texto }}</span>
+      </div>
+    }
+
+    <!-- ── Formulário ────────────────────────────────────────────────────── -->
+    <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+      <!-- Linha 1: Protocolo | Data/Hora | Nome do Funcionário -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-uuid">
+          <mat-label>Número de Protocolo</mat-label>
+          <input matInput formControlName="protocolo" readonly />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Data e Hora da Ocorrência</mat-label>
+          <input
+            matInput
+            formControlName="dataHora"
+            readonly
+            placeholder="Auto-preenchido"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-lg">
+          <mat-label>Nome do Funcionário *</mat-label>
+          <input matInput formControlName="nomeFuncionario" maxlength="150" />
+          @if (
+            form.get("nomeFuncionario")?.hasError("required") &&
+            form.get("nomeFuncionario")?.touched
+          ) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 2: Descrição -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Descrição da Ocorrência *</mat-label>
+          <textarea matInput formControlName="descricao" rows="4"></textarea>
+          @if (
+            form.get("descricao")?.hasError("required") &&
+            form.get("descricao")?.touched
+          ) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 3: Anexar Fotos + Botões principais -->
+      <div class="fotos-area">
+        <!-- Lista de arquivos temporários -->
+        <div class="fotos-esquerda">
+          <p class="fotos-label">Anexar Fotos (Máx. 10 fotos, 5MB cada)</p>
+          <div class="fotos-lista">
+            @for (
+              arquivo of arquivosTemp();
+              track arquivo.name;
+              let i = $index
+            ) {
+              <div
+                class="arquivo-item"
+                role="button"
+                tabindex="0"
+                [class.arquivo-selecionado]="idxArquivoSelecionado() === i"
+                (click)="selecionarArquivo(i)"
+                (keydown.enter)="selecionarArquivo(i)"
+                (keydown.space)="selecionarArquivo(i); $event.preventDefault()"
+              >
+                <mat-icon class="arquivo-icone">image</mat-icon>
+                <span class="arquivo-nome">{{ arquivo.name }}</span>
+                <span class="arquivo-tamanho">{{
+                  formatarTamanho(arquivo.size)
+                }}</span>
+              </div>
+            }
+            @if (arquivosTemp().length === 0) {
+              <p class="fotos-vazio">Nenhuma foto adicionada</p>
+            }
+          </div>
+          <p class="fotos-hint">Formatos: JPG, PNG, GIF</p>
+        </div>
+
+        <!-- Botões de foto -->
+        <div class="fotos-botoes">
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="abrirSeletorArquivo()"
+          >
+            <mat-icon>add_photo_alternate</mat-icon>
+            Adicionar
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="removerArquivo()"
+            [disabled]="idxArquivoSelecionado() < 0"
+          >
+            <mat-icon>delete</mat-icon>
+            Remover
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="visualizarArquivoTemp()"
+            [disabled]="idxArquivoSelecionado() < 0"
+          >
+            <mat-icon>visibility</mat-icon>
+            Visualizar
+          </button>
+        </div>
+
+        <!-- Botões de ação -->
+        <div class="acoes-botoes">
+          @if (podeRegistrar()) {
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="salvando()"
+            >
+              <mat-icon>save</mat-icon>
+              Registrar
+            </button>
+          }
+          <button mat-stroked-button type="button" (click)="limpar()">
+            <mat-icon>cleaning_services</mat-icon>
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- Input de arquivo oculto -->
+      <input
+        #fileInput
+        type="file"
+        accept="image/jpeg,image/png,image/gif"
+        multiple
+        hidden
+        (change)="onFileSelected($event)"
+      />
+    </form>
+
+    <mat-divider></mat-divider>
+
+    <!-- ── Ocorrências Arquivadas / Pesquisa ─────────────────────────────── -->
+    <div class="search-section">
+      <h3 class="section-title">Ocorrências Arquivadas:</h3>
+
+      <form [formGroup]="buscaForm" (ngSubmit)="pesquisar()">
+        <div class="search-row">
+          <mat-form-field appearance="outline" class="search-data-field">
+            <mat-label>Pesquisar por Data (dd/mm/aaaa)</mat-label>
+            <input
+              matInput
+              formControlName="data"
+              placeholder="Ex.: 24/03/2026"
+              maxlength="10"
+            />
+          </mat-form-field>
+          <button mat-raised-button color="primary" type="submit">
+            <mat-icon>search</mat-icon>
+            Pesquisar
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="buscaForm.reset(); carregarLista()"
+          >
+            <mat-icon>refresh</mat-icon>
+            Listar Todas
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ── Tabela ─────────────────────────────────────────────────────────── -->
+    <div class="table-container">
+      <table mat-table [dataSource]="ocorrencias()" class="ocorrencias-table">
+        <!-- Protocolo -->
+        <ng-container matColumnDef="protocolo">
+          <th mat-header-cell *matHeaderCellDef>Número de Protocolo</th>
+          <td mat-cell *matCellDef="let o">
+            <span class="protocolo-chip" [matTooltip]="o.protocolo">
+              {{ o.protocolo | slice: 0 : 18 }}...
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Data e Hora -->
+        <ng-container matColumnDef="dataHora">
+          <th mat-header-cell *matHeaderCellDef>Data e Hora</th>
+          <td mat-cell *matCellDef="let o">
+            {{ formatarDataHora(o.dataHora) }}
+          </td>
+        </ng-container>
+
+        <!-- Funcionário -->
+        <ng-container matColumnDef="nomeFuncionario">
+          <th mat-header-cell *matHeaderCellDef>Funcionário</th>
+          <td mat-cell *matCellDef="let o" class="col-funcionario">
+            {{ o.nomeFuncionario }}
+          </td>
+        </ng-container>
+
+        <!-- Descrição (início) -->
+        <ng-container matColumnDef="descricaoInicio">
+          <th mat-header-cell *matHeaderCellDef>Descrição (Início)</th>
+          <td mat-cell *matCellDef="let o" class="col-descricao">
+            <span [matTooltip]="o.descricaoInicio">{{
+              o.descricaoInicio
+            }}</span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas; sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: colunas"
+          tabindex="0"
+          (click)="selecionarLinha(row)"
+          (keydown.enter)="selecionarLinha(row)"
+          [class.row-selecionada]="isSelecionada(row)"
+          class="table-row-clickable"
+        ></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="colunas.length" class="no-data-cell">
+            Nenhuma ocorrência encontrada.
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ── Botões inferiores ─────────────────────────────────────────────── -->
+    <div class="bottom-actions">
+      <button
+        mat-stroked-button
+        (click)="visualizarDetalhes()"
+        [disabled]="!protocoloSelecionado() || carregandoDetalhe()"
+      >
+        <mat-icon>preview</mat-icon>
+        Visualizar Detalhes
+      </button>
+
+      @if (podeRelatorio()) {
+        <button
+          mat-stroked-button
+          (click)="
+            mensagem.set({
+              tipo: 'info',
+              texto: 'Relatório PDF em desenvolvimento.',
+            })
+          "
+        >
+          <mat-icon>picture_as_pdf</mat-icon>
+          Relatório PDF
+        </button>
+      }
+
+      <button
+        mat-stroked-button
+        color="warn"
+        (click)="excluir()"
+        [disabled]="!protocoloSelecionado()"
+        matTooltip="Somente Admin e Síndico podem excluir"
+      >
+        <mat-icon>delete_forever</mat-icon>
+        Excluir
+      </button>
+    </div>
+
+    <!-- ── Painel de Detalhes ─────────────────────────────────────────────── -->
+    @if (carregandoDetalhe()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        class="detalhe-progress"
+      ></mat-progress-bar>
+    }
+
+    @if (detalhe()) {
+      <mat-divider></mat-divider>
+
+      <div class="detalhe-panel">
+        <div class="detalhe-header">
+          <h3>
+            <mat-icon>article</mat-icon>
+            Detalhes da Ocorrência
+          </h3>
+          <button mat-icon-button (click)="fecharDetalhe()" matTooltip="Fechar">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="detalhe-grid">
+          <div class="detalhe-campo">
+            <span class="detalhe-label">Protocolo</span>
+            <span class="detalhe-valor protocolo-chip-full">{{
+              detalhe()!.protocolo
+            }}</span>
+          </div>
+          <div class="detalhe-campo">
+            <span class="detalhe-label">Data e Hora</span>
+            <span class="detalhe-valor">{{
+              formatarDataHora(detalhe()!.dataHora)
+            }}</span>
+          </div>
+          <div class="detalhe-campo">
+            <span class="detalhe-label">Funcionário</span>
+            <span class="detalhe-valor">{{ detalhe()!.nomeFuncionario }}</span>
+          </div>
+          <div class="detalhe-campo">
+            <span class="detalhe-label">Status</span>
+            <mat-chip
+              [color]="detalhe()!.status === 'ATIVO' ? 'primary' : 'warn'"
+              highlighted
+            >
+              {{ detalhe()!.status }}
+            </mat-chip>
+          </div>
+          <div class="detalhe-campo detalhe-campo--full">
+            <span class="detalhe-label">Descrição Completa</span>
+            <p class="detalhe-descricao">{{ detalhe()!.descricao }}</p>
+          </div>
+        </div>
+
+        <!-- Fotos salvas -->
+        @if (detalhe()!.anexos.length > 0) {
+          <h4 class="fotos-salvas-titulo">
+            <mat-icon>photo_library</mat-icon>
+            Fotos Anexadas ({{ detalhe()!.anexos.length }})
+          </h4>
+          <div class="fotos-grid">
+            @for (anexo of detalhe()!.anexos; track anexo.id) {
+              <div
+                class="foto-thumb"
+                role="button"
+                tabindex="0"
+                (click)="abrirImagem(anexo)"
+                (keydown.enter)="abrirImagem(anexo)"
+                (keydown.space)="abrirImagem(anexo); $event.preventDefault()"
+                matTooltip="{{ anexo.nomeArquivo }}"
+              >
+                <img
+                  [src]="imagemDataUrl(anexo)"
+                  [alt]="anexo.nomeArquivo"
+                  loading="lazy"
+                />
+                <p class="foto-nome">{{ anexo.nomeArquivo }}</p>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="sem-fotos">Nenhuma foto anexada a esta ocorrência.</p>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<!-- ── Overlay imagem full-screen ──────────────────────────────────────────── -->
+@if (imagemVisualizando()) {
+  <div class="imagem-overlay"
+       role="dialog"
+       tabindex="0"
+       (click)="fecharImagem()"
+       (keydown.escape)="fecharImagem()">
+    <button mat-icon-button class="overlay-close" (click)="fecharImagem()">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="overlay-content"
+         role="presentation"
+         (click)="$event.stopPropagation()"
+         (keydown)="$event.stopPropagation()">
+      <img
+        [src]="imagemDataUrl(imagemVisualizando()!)"
+        [alt]="imagemVisualizando()!.nomeArquivo"
+        class="overlay-img"
+      />
+      <p class="overlay-caption">{{ imagemVisualizando()!.nomeArquivo }}</p>
+    </div>
+  </div>
+}

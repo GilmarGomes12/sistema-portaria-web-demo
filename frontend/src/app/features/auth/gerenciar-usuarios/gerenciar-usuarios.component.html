@@ -1,0 +1,153 @@
+<div class="gerenciar-container">
+  <mat-card class="gerenciar-card">
+
+    <!-- Cabeçalho -->
+    <mat-card-header>
+      <div class="card-header-content">
+        <div class="avatar-wrapper">
+          <mat-icon class="avatar-icon">manage_accounts</mat-icon>
+        </div>
+        <h1 class="card-title">Registrar Usuário</h1>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <!-- ── Formulário de Cadastro ──────────────────────────────────── -->
+      <form [formGroup]="cadastroForm" (ngSubmit)="salvarUsuario()" novalidate class="cadastro-form">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nome Completo</mat-label>
+          <input matInput formControlName="nome" placeholder="Nome do usuário" />
+          <mat-icon matSuffix>person</mat-icon>
+          @if (cadastroForm.get('nome')?.hasError('required') && cadastroForm.get('nome')?.touched) {
+            <mat-error>Nome é obrigatório</mat-error>
+          } @else if (cadastroForm.get('nome')?.hasError('minlength') && cadastroForm.get('nome')?.touched) {
+            <mat-error>Mínimo 3 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>E-mail</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="usuario@email.com" />
+          <mat-icon matSuffix>email</mat-icon>
+          @if (cadastroForm.get('email')?.hasError('required') && cadastroForm.get('email')?.touched) {
+            <mat-error>E-mail é obrigatório</mat-error>
+          } @else if (cadastroForm.get('email')?.hasError('email') && cadastroForm.get('email')?.touched) {
+            <mat-error>E-mail inválido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Senha</mat-label>
+          <input matInput [type]="hideSenha() ? 'password' : 'text'" formControlName="senha" autocomplete="new-password" />
+          <button mat-icon-button matSuffix type="button" (click)="hideSenha.set(!hideSenha())">
+            <mat-icon>{{ hideSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (cadastroForm.get('senha')?.hasError('required') && cadastroForm.get('senha')?.touched) {
+            <mat-error>Senha é obrigatória</mat-error>
+          } @else if (cadastroForm.get('senha')?.hasError('minlength') && cadastroForm.get('senha')?.touched) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirmar Senha</mat-label>
+          <input matInput [type]="hideConfirmar() ? 'password' : 'text'" formControlName="confirmarSenha" autocomplete="new-password" />
+          <button mat-icon-button matSuffix type="button" (click)="hideConfirmar.set(!hideConfirmar())">
+            <mat-icon>{{ hideConfirmar() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (cadastroForm.get('confirmarSenha')?.hasError('required') && cadastroForm.get('confirmarSenha')?.touched) {
+            <mat-error>Confirmação é obrigatória</mat-error>
+          } @else if (cadastroForm.hasError('senhasDiferentes') && cadastroForm.get('confirmarSenha')?.touched) {
+            <mat-error>As senhas não coincidem</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Perfil de Usuário</mat-label>
+          <mat-select formControlName="perfil">
+            @for (p of perfis; track p.valor) {
+              <mat-option [value]="p.valor">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>badge</mat-icon>
+          @if (cadastroForm.get('perfil')?.hasError('required') && cadastroForm.get('perfil')?.touched) {
+            <mat-error>Perfil é obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        @if (cadastroMensagem()) {
+          <p class="feedback-message" [class.sucesso]="cadastroMensagem()?.tipo === 'sucesso'" [class.erro]="cadastroMensagem()?.tipo === 'erro'" role="alert">
+            <mat-icon>{{ cadastroMensagem()?.tipo === 'sucesso' ? 'check_circle' : 'error_outline' }}</mat-icon>
+            {{ cadastroMensagem()?.texto }}
+          </p>
+        }
+
+        <div class="button-row">
+          <button mat-flat-button color="primary" type="submit" [disabled]="salvandoUsuario()">
+            @if (salvandoUsuario()) {
+            <ng-container><mat-spinner diameter="20" /></ng-container>
+            } @else {
+              <ng-container><mat-icon>save</mat-icon> Salvar Usuário</ng-container>
+            }
+          </button>
+          <a mat-stroked-button routerLink="/dashboard">
+            <ng-container><mat-icon>logout</mat-icon> Sair</ng-container>
+          </a>
+        </div>
+      </form>
+
+      <!-- ── Seção: Excluir Usuário ────────────────────────────────── -->
+      <mat-divider class="section-divider" />
+
+      <div class="excluir-section">
+        <h2 class="section-title">— Excluir Usuário —</h2>
+
+        @if (carregandoUsuarios()) {
+          <mat-progress-bar mode="indeterminate" class="progress" />
+        } @else {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Selecionar Usuário</mat-label>
+            <mat-select [value]="usuarioSelecionadoId()" (valueChange)="usuarioSelecionadoId.set($event)">
+              @for (u of usuarios(); track u.id) {
+                <mat-option [value]="u.id">
+                  {{ u.nome }} &nbsp; <span class="perfil-badge">({{ perfilLabel(u.perfil) }})</span>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-icon matSuffix>person_remove</mat-icon>
+          </mat-form-field>
+        }
+
+        @if (exclusaoMensagem()) {
+          <p class="feedback-message" [class.sucesso]="exclusaoMensagem()?.tipo === 'sucesso'" [class.erro]="exclusaoMensagem()?.tipo === 'erro'" role="alert">
+            <mat-icon>{{ exclusaoMensagem()?.tipo === 'sucesso' ? 'check_circle' : 'error_outline' }}</mat-icon>
+            {{ exclusaoMensagem()?.texto }}
+          </p>
+        }
+
+        <div class="button-row">
+          <button
+            mat-flat-button
+            color="warn"
+            type="button"
+            [disabled]="!usuarioSelecionadoId() || excluindoUsuario()"
+            (click)="excluirUsuario()"
+          >
+            @if (excluindoUsuario()) {
+              <ng-container><mat-spinner diameter="20" /></ng-container>
+            } @else {
+              <ng-container><mat-icon>delete</mat-icon> Excluir Usuário</ng-container>
+            }
+          </button>
+          <button mat-stroked-button type="button" (click)="carregarUsuarios()" [disabled]="carregandoUsuarios()">
+            <ng-container><mat-icon>refresh</mat-icon> Atualizar Lista</ng-container>
+          </button>
+        </div>
+      </div>
+
+    </mat-card-content>
+
+  </mat-card>
+</div>

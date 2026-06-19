@@ -1,0 +1,403 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.page-card {
+  max-width: 1100px;
+  margin: 0 auto;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    mat-icon { color: var(--mat-sys-primary); }
+  }
+}
+
+// ── Feedback ────────────────────────────────────────────────────────────────
+
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  margin: 8px 0 16px;
+  font-size: 0.9rem;
+
+  &--sucesso { background: rgba(76, 175, 80, 0.15); color: #2e7d32; }
+  &--erro    { background: rgba(244, 67, 54, 0.15); color: #c62828; }
+  &--info    { background: rgba(33, 150, 243, 0.15); color: #1565c0; }
+}
+
+// ── Formulário ──────────────────────────────────────────────────────────────
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.field-uuid  { flex: 0 0 320px; }
+.field-md    { flex: 0 0 200px; }
+.field-lg    { flex: 1 1 200px; }
+.field-full  { flex: 1 1 100%; }
+
+// ── Área de fotos ────────────────────────────────────────────────────────────
+
+.fotos-area {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: start;
+  margin: 4px 0 16px;
+}
+
+.fotos-esquerda {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fotos-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.fotos-lista {
+  min-height: 120px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container-low);
+  padding: 4px 0;
+}
+
+.arquivo-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s;
+
+  &:hover { background: var(--mat-sys-surface-container-highest); }
+
+  &.arquivo-selecionado {
+    background: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent);
+  }
+}
+
+.arquivo-icone { font-size: 18px; width: 18px; height: 18px; color: var(--mat-sys-primary); }
+.arquivo-nome  { flex: 1; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arquivo-tamanho { font-size: 0.75rem; color: var(--mat-sys-on-surface-variant); white-space: nowrap; }
+
+.fotos-vazio {
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.85rem;
+  padding: 16px 0;
+}
+
+.fotos-hint {
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 2px 0 0;
+}
+
+.fotos-botoes,
+.acoes-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+}
+
+// ── Divider ──────────────────────────────────────────────────────────────────
+
+mat-divider { margin: 16px 0; }
+
+// ── Pesquisa ─────────────────────────────────────────────────────────────────
+
+.search-section {
+  margin-bottom: 12px;
+
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.search-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+
+  .search-data-field { flex: 0 0 240px; }
+}
+
+// ── Tabela ───────────────────────────────────────────────────────────────────
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  margin-bottom: 12px;
+}
+
+.ocorrencias-table {
+  width: 100%;
+  background: var(--mat-sys-surface-container-low);
+
+  th.mat-mdc-header-cell {
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td.mat-mdc-cell {
+    color: var(--mat-sys-on-surface);
+    vertical-align: middle;
+  }
+}
+
+.table-row-clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: var(--mat-sys-surface-container-high); }
+
+  &.row-selecionada {
+    background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
+  }
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 24px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.col-funcionario { min-width: 140px; }
+.col-descricao   { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// ── Protocolo chip ───────────────────────────────────────────────────────────
+
+.protocolo-chip {
+  font-family: monospace;
+  font-size: 0.78rem;
+  background: var(--mat-sys-surface-container-highest);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: help;
+}
+
+.protocolo-chip-full {
+  font-family: monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+// ── Botões inferiores ────────────────────────────────────────────────────────
+
+.bottom-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+// ── Painel de Detalhes ───────────────────────────────────────────────────────
+
+.detalhe-progress { margin-bottom: 8px; }
+
+.detalhe-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.detalhe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
+
+.detalhe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.detalhe-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &--full { grid-column: 1 / -1; }
+}
+
+.detalhe-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.detalhe-valor {
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.detalhe-descricao {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--mat-sys-on-surface);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// ── Fotos grid ───────────────────────────────────────────────────────────────
+
+.fotos-salvas-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 12px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.fotos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.foto-thumb {
+  cursor: pointer;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid var(--mat-sys-outline-variant);
+  transition: border-color 0.2s, transform 0.15s;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    transform: scale(1.03);
+  }
+
+  img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .foto-nome {
+    margin: 0;
+    padding: 4px 6px;
+    font-size: 0.7rem;
+    color: var(--mat-sys-on-surface-variant);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.sem-fotos {
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+}
+
+// ── Overlay imagem ───────────────────────────────────────────────────────────
+
+.imagem-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+
+.overlay-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: white;
+}
+
+.overlay-img {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: 6px;
+  object-fit: contain;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.overlay-content {
+  display: contents;
+}
+
+.overlay-caption {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  margin-top: 12px;
+  text-align: center;
+}
+
+// ── Responsividade ───────────────────────────────────────────────────────────
+
+@media (max-width: 720px) {
+  .fotos-area {
+    grid-template-columns: 1fr;
+  }
+
+  .fotos-botoes,
+  .acoes-botoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: unset;
+  }
+
+  .field-uuid,
+  .field-md,
+  .field-lg { flex: 1 1 100%; }
+}

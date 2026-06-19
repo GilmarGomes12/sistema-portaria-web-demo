@@ -1,0 +1,361 @@
+<mat-card class="page-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>inventory_2</mat-icon>
+      Registro de Encomendas
+    </mat-card-title>
+    <mat-card-subtitle>
+      Registre, acompanhe e controle as encomendas dos moradores
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  @if (carregando()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-card-content>
+
+    <!-- ── Feedback ──────────────────────────────────────────────────────── -->
+    @if (mensagem()) {
+      <div class="feedback" [class]="'feedback--' + mensagem()!.tipo">
+        <mat-icon>{{ mensagem()!.tipo === 'sucesso' ? 'check_circle' : (mensagem()!.tipo === 'info' ? 'info' : 'error') }}</mat-icon>
+        <span>{{ mensagem()!.texto }}</span>
+      </div>
+    }
+
+    <!-- ── Formulário ────────────────────────────────────────────────────── -->
+    <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+
+      <!-- Linha 1: Protocolo | Data/Hora | Nome Destinatário | Bloco | Apto -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Nº Protocolo</mat-label>
+          <input matInput formControlName="protocolo" readonly placeholder="Auto-gerado">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Data/Hora Recebimento</mat-label>
+          <input matInput formControlName="dataHoraRecebimento" readonly placeholder="Auto-preenchido">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-lg">
+          <mat-label>Nome do Destinatário *</mat-label>
+          <input matInput formControlName="nomeDestinatario" maxlength="150">
+          @if (form.get('nomeDestinatario')?.hasError('required') && form.get('nomeDestinatario')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-xs">
+          <mat-label>Bloco *</mat-label>
+          <input matInput formControlName="bloco" maxlength="10">
+          @if (form.get('bloco')?.hasError('required') && form.get('bloco')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-xs">
+          <mat-label>Apto *</mat-label>
+          <input matInput formControlName="apartamento" maxlength="10">
+          @if (form.get('apartamento')?.hasError('required') && form.get('apartamento')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 2: Tipo | Rastreio | Empresa | Entregador | RG | Telefone -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Tipo de Encomenda</mat-label>
+          <mat-select formControlName="tipoEncomenda">
+            @for (tipo of tiposEncomenda; track tipo.value) {
+              <mat-option [value]="tipo.value">{{ tipo.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Código de Rastreio</mat-label>
+          <input matInput formControlName="codigoRastreio" maxlength="100">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Empresa de Entrega</mat-label>
+          <input matInput formControlName="empresaEntrega" maxlength="100">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Nome do Entregador</mat-label>
+          <input matInput formControlName="nomeEntregador" maxlength="150">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>RG do Entregador</mat-label>
+          <input matInput formControlName="rgEntregador" maxlength="15">
+          <mat-hint>mín. 7 caracteres</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-sm">
+          <mat-label>Telefone</mat-label>
+          <input matInput formControlName="telefone" maxlength="20" placeholder="Auto-preench. do morador">
+          <mat-hint>Auto-preenchimento</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 3: Porteiro | Quem Retirou | Data Retirada -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-lg">
+          <mat-label>Nome do Porteiro *</mat-label>
+          <input matInput formControlName="nomePorteiro" maxlength="150">
+          @if (form.get('nomePorteiro')?.hasError('required') && form.get('nomePorteiro')?.touched) {
+            <mat-error>Obrigatório</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Quem Retirou</mat-label>
+          <input matInput formControlName="quemRetirou" readonly>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="field-md">
+          <mat-label>Data/Hora da Retirada</mat-label>
+          <input matInput formControlName="dataHoraRetirada" readonly>
+        </mat-form-field>
+      </div>
+
+      <!-- Linha 4: Observações -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Observações</mat-label>
+          <textarea matInput formControlName="observacoes" rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <!-- Botões do formulário -->
+      <div class="form-actions">
+        @if (podeRegistrar()) {
+          <button mat-raised-button color="primary" type="submit" [disabled]="salvando()">
+            <mat-icon>save</mat-icon>
+            {{ modoEdicao() ? 'Atualizar' : 'Registrar' }}
+          </button>
+        }
+
+        @if (modoEdicao() && !encomendaSelecionada()?.quemRetirou) {
+          <button mat-stroked-button color="accent" type="button" (click)="abrirRetirada()">
+            <mat-icon>assignment_return</mat-icon>
+            Registrar Retirada
+          </button>
+        }
+
+        @if (modoEdicao()) {
+          <button mat-stroked-button color="accent" type="button"
+                  (click)="notificarWhatsApp()"
+                  matTooltip="Abrir link WhatsApp para notificar o morador">
+            <mat-icon>whatsapp</mat-icon>
+            Notificar WhatsApp
+          </button>
+        }
+
+        <span class="actions-spacer"></span>
+
+        @if (podeRelatorio()) {
+          <button mat-stroked-button type="button"
+                  (click)="mensagem.set({ tipo: 'info', texto: 'Relatório PDF em desenvolvimento.' })">
+            <mat-icon>picture_as_pdf</mat-icon>
+            Relatório PDF
+          </button>
+        }
+
+        @if (modoEdicao() && podeVerBotaoExcluir()) {
+          <button mat-stroked-button color="warn" type="button" (click)="excluir()">
+            <mat-icon>delete</mat-icon>
+            Excluir
+          </button>
+        }
+
+        <button mat-button type="button" (click)="novaEncomenda()">
+          <mat-icon>add_circle_outline</mat-icon>
+          Nova Encomenda
+        </button>
+      </div>
+    </form>
+
+    <!-- ── Retirada inline ───────────────────────────────────────────────── -->
+    @if (modoRetirada()) {
+      <mat-divider></mat-divider>
+      <div class="retirada-section">
+        <h3 class="retirada-title">
+          <mat-icon>assignment_return</mat-icon>
+          Registrar Retirada
+        </h3>
+        <div class="form-row retirada-row">
+          <mat-form-field appearance="outline" class="field-lg">
+            <mat-label>Nome de quem está retirando *</mat-label>
+            <input matInput [value]="nomeRetirada()"
+                   (input)="nomeRetirada.set($any($event.target).value)"
+                   maxlength="150"
+                   placeholder="Ex.: João da Silva">
+          </mat-form-field>
+          <button mat-raised-button color="accent" (click)="confirmarRetirada()" [disabled]="salvandoRetirada()">
+            <mat-icon>check</mat-icon>
+            Confirmar
+          </button>
+          <button mat-stroked-button (click)="cancelarRetirada()">
+            <mat-icon>close</mat-icon>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+
+    <mat-divider></mat-divider>
+
+    <!-- ── Busca ─────────────────────────────────────────────────────────── -->
+    <div class="search-section">
+      <form [formGroup]="buscaForm">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>
+            <mat-icon>search</mat-icon>
+            Buscar por nome ou protocolo
+          </mat-label>
+          <input matInput formControlName="termo" placeholder="Digite para buscar…">
+        </mat-form-field>
+      </form>
+
+      <button mat-stroked-button (click)="carregarLista()">
+        <mat-icon>refresh</mat-icon>
+        Atualizar
+      </button>
+
+      <button mat-stroked-button (click)="alternarPendentes()"
+              [color]="somenteGPendentes() ? 'primary' : ''">
+        <mat-icon>{{ somenteGPendentes() ? 'filter_alt' : 'filter_alt_off' }}</mat-icon>
+        {{ somenteGPendentes() ? 'Somente pendentes' : 'Todas as encomendas' }}
+      </button>
+
+      <span class="total-info">
+        {{ totalElementos() }} {{ totalElementos() === 1 ? 'encomenda' : 'encomendas' }}
+      </span>
+    </div>
+
+    <!-- ── Tabela ─────────────────────────────────────────────────────────── -->
+    <div class="table-container">
+      <table mat-table [dataSource]="encomendas()" class="encomendas-table">
+
+        <!-- Protocolo -->
+        <ng-container matColumnDef="protocolo">
+          <th mat-header-cell *matHeaderCellDef>Protocolo</th>
+          <td mat-cell *matCellDef="let e">
+            <span class="protocolo-chip">{{ e.protocolo }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Data/Hora Recebimento -->
+        <ng-container matColumnDef="dataHoraRecebimento">
+          <th mat-header-cell *matHeaderCellDef>Recebimento</th>
+          <td mat-cell *matCellDef="let e">{{ formatarDataHora(e.dataHoraRecebimento) }}</td>
+        </ng-container>
+
+        <!-- Nome Destinatário -->
+        <ng-container matColumnDef="nomeDestinatario">
+          <th mat-header-cell *matHeaderCellDef>Destinatário</th>
+          <td mat-cell *matCellDef="let e" class="col-nome">{{ e.nomeDestinatario }}</td>
+        </ng-container>
+
+        <!-- Bloco -->
+        <ng-container matColumnDef="bloco">
+          <th mat-header-cell *matHeaderCellDef>Bloco</th>
+          <td mat-cell *matCellDef="let e">{{ e.bloco }}</td>
+        </ng-container>
+
+        <!-- Apartamento -->
+        <ng-container matColumnDef="apartamento">
+          <th mat-header-cell *matHeaderCellDef>Apto</th>
+          <td mat-cell *matCellDef="let e">{{ e.apartamento }}</td>
+        </ng-container>
+
+        <!-- Tipo -->
+        <ng-container matColumnDef="tipoEncomenda">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let e">{{ tipoLabel(e.tipoEncomenda) }}</td>
+        </ng-container>
+
+        <!-- Código Rastreio -->
+        <ng-container matColumnDef="codigoRastreio">
+          <th mat-header-cell *matHeaderCellDef>Rastreio</th>
+          <td mat-cell *matCellDef="let e" class="col-rastreio">{{ e.codigoRastreio }}</td>
+        </ng-container>
+
+        <!-- Empresa -->
+        <ng-container matColumnDef="empresaEntrega">
+          <th mat-header-cell *matHeaderCellDef>Empresa</th>
+          <td mat-cell *matCellDef="let e">{{ e.empresaEntrega }}</td>
+        </ng-container>
+
+        <!-- Nome Entregador -->
+        <ng-container matColumnDef="nomeEntregador">
+          <th mat-header-cell *matHeaderCellDef>Entregador</th>
+          <td mat-cell *matCellDef="let e" class="col-nome">{{ e.nomeEntregador }}</td>
+        </ng-container>
+
+        <!-- RG -->
+        <ng-container matColumnDef="rgEntregador">
+          <th mat-header-cell *matHeaderCellDef>RG</th>
+          <td mat-cell *matCellDef="let e">{{ e.rgEntregador }}</td>
+        </ng-container>
+
+        <!-- Porteiro -->
+        <ng-container matColumnDef="nomePorteiro">
+          <th mat-header-cell *matHeaderCellDef>Porteiro</th>
+          <td mat-cell *matCellDef="let e" class="col-nome">{{ e.nomePorteiro }}</td>
+        </ng-container>
+
+        <!-- Quem Retirou -->
+        <ng-container matColumnDef="quemRetirou">
+          <th mat-header-cell *matHeaderCellDef>Quem Retirou</th>
+          <td mat-cell *matCellDef="let e">
+            @if (e.quemRetirou) {
+              <mat-chip color="accent" highlighted>{{ e.quemRetirou }}</mat-chip>
+            } @else {
+              <mat-chip color="warn" highlighted>Pendente</mat-chip>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Data Retirada -->
+        <ng-container matColumnDef="dataHoraRetirada">
+          <th mat-header-cell *matHeaderCellDef>Retirada em</th>
+          <td mat-cell *matCellDef="let e">{{ formatarDataHora(e.dataHoraRetirada) }}</td>
+        </ng-container>
+
+        <!-- Observações -->
+        <ng-container matColumnDef="observacoes">
+          <th mat-header-cell *matHeaderCellDef>Obs.</th>
+          <td mat-cell *matCellDef="let e" class="col-obs">
+            <span [matTooltip]="e.observacoes ?? ''" class="obs-truncate">{{ e.observacoes }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Telefone -->
+        <ng-container matColumnDef="telefone">
+          <th mat-header-cell *matHeaderCellDef>Telefone</th>
+          <td mat-cell *matCellDef="let e">{{ e.telefone }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas;"
+            (click)="selecionarEncomenda(row)"
+            [class.row-selecionada]="isSelecionada(row)"
+            class="table-row-clickable">
+        </tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="colunas.length" class="no-data-cell">
+            Nenhuma encomenda encontrada.
+          </td>
+        </tr>
+      </table>
+    </div>
+
+  </mat-card-content>
+</mat-card>

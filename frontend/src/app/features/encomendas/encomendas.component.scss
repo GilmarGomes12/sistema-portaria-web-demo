@@ -1,0 +1,199 @@
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.page-card {
+  max-width: 100%;
+  overflow: hidden;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// ── Feedback ─────────────────────────────────────────────────────────────────
+
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+
+  &--sucesso {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &--erro {
+    background-color: #fce4ec;
+    color: #c62828;
+  }
+
+  &--info {
+    background-color: #e3f2fd;
+    color: #1565c0;
+  }
+}
+
+// ── Formulário ────────────────────────────────────────────────────────────────
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.field-xs  { flex: 0 0 100px;  min-width: 80px; }
+.field-sm  { flex: 0 0 160px;  min-width: 140px; }
+.field-md  { flex: 0 0 220px;  min-width: 180px; }
+.field-lg  { flex: 1 1 260px;  min-width: 200px; }
+.field-full { flex: 1 1 100%; }
+
+// ── Botões do formulário ──────────────────────────────────────────────────────
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+
+  .actions-spacer {
+    flex: 1;
+  }
+}
+
+// ── Retirada inline ───────────────────────────────────────────────────────────
+
+.retirada-section {
+  padding: 16px 0;
+}
+
+.retirada-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #6200ea;
+  font-size: 1rem;
+}
+
+.retirada-row {
+  align-items: center;
+}
+
+// ── Busca ─────────────────────────────────────────────────────────────────────
+
+.search-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 8px;
+
+  .search-field {
+    flex: 1 1 300px;
+    min-width: 220px;
+  }
+}
+
+.total-info {
+  font-size: 0.85rem;
+  color: #757575;
+  margin-left: auto;
+}
+
+// ── Tabela ────────────────────────────────────────────────────────────────────
+
+.table-container {
+  overflow-x: auto;
+  margin-top: 8px;
+  border: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+  border-radius: 8px;
+}
+
+.encomendas-table {
+  width: 100%;
+  min-width: 1600px;
+
+  // Cabeçalho: usa a superfície de container do Material,
+  // que se adapta automaticamente ao tema claro e escuro.
+  th {
+    font-weight: 600;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    background-color: var(--mat-sys-surface-container-high, var(--mat-table-header-container-color, color-mix(in srgb, currentColor 8%, transparent)));
+    color: var(--mat-sys-on-surface, inherit);
+    border-bottom: 2px solid var(--mat-sys-primary, #6200ea);
+  }
+
+  td {
+    font-size: 0.83rem;
+    vertical-align: middle;
+  }
+}
+
+.table-row-clickable {
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: var(--mat-sys-primary-container, rgba(98, 0, 234, 0.08));
+    opacity: 0.92;
+  }
+}
+
+.row-selecionada {
+  background-color: var(--mat-sys-secondary-container, rgba(98, 0, 234, 0.15)) !important;
+  font-weight: 500;
+}
+
+.col-nome {
+  min-width: 140px;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-rastreio {
+  min-width: 120px;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.col-obs {
+  max-width: 160px;
+}
+
+.obs-truncate {
+  display: inline-block;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.protocolo-chip {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background-color: var(--mat-sys-primary-container, rgba(98, 0, 234, 0.15));
+  color: var(--mat-sys-on-primary-container, #4a148c);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 32px;
+  color: var(--mat-sys-on-surface-variant, #757575);
+}
